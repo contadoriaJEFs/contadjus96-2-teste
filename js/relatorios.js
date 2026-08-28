@@ -1,74 +1,3 @@
-
-function aplicarSecoesRecolhiveisRelatorio(html) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(`<div id="__relatorio_wrap__">${html}</div>`, 'text/html');
-    const wrap = doc.getElementById('__relatorio_wrap__');
-    if (!wrap) return html;
-
-    const secoes = Array.from(wrap.querySelectorAll(':scope > section.secao-relatorio'));
-    secoes.forEach((secao, indice) => {
-        if (secao.dataset.recolhivelB96 === '1') return;
-
-        const caixa = doc.createElement('div');
-        caixa.className = 'relatorio-secao-recolhivel';
-        caixa.dataset.secaoIndice = String(indice);
-
-        const cabecalho = doc.createElement('div');
-        cabecalho.className = 'relatorio-secao-cabecalho';
-
-        const titulo = secao.querySelector(':scope > h2');
-        if (titulo) {
-            const tituloClone = titulo.cloneNode(true);
-            cabecalho.appendChild(tituloClone);
-            titulo.remove();
-        }
-
-        const toggle = doc.createElement('button');
-        toggle.type = 'button';
-        toggle.className = 'relatorio-secao-toggle';
-        toggle.setAttribute('aria-expanded', 'true');
-        toggle.setAttribute('aria-label', 'Recolher seção');
-        toggle.textContent = '▾';
-        cabecalho.appendChild(toggle);
-
-        const conteudo = doc.createElement('div');
-        conteudo.className = 'relatorio-secao-conteudo';
-
-        while (secao.firstChild) {
-            conteudo.appendChild(secao.firstChild);
-        }
-
-        // O título original já foi retirado. O restante permanece idêntico.
-        caixa.appendChild(cabecalho);
-        caixa.appendChild(conteudo);
-        secao.dataset.recolhivelB96 = '1';
-        caixa.appendChild(secao);
-
-        // Coloca a section dentro do conteúdo para preservar as classes
-        // e evitar alterar seletores existentes.
-        conteudo.innerHTML = '';
-        conteudo.appendChild(secao);
-        wrap.replaceChild(caixa, secao);
-    });
-
-    return wrap.innerHTML;
-}
-
-function inicializarSecoesRecolhiveisRelatorio() {
-    document.querySelectorAll('.relatorio-secao-recolhivel .relatorio-secao-toggle').forEach((botao) => {
-        if (botao.dataset.b96Bound === '1') return;
-        botao.dataset.b96Bound = '1';
-        botao.addEventListener('click', () => {
-            const caixa = botao.closest('.relatorio-secao-recolhivel');
-            if (!caixa) return;
-            const fechado = caixa.classList.toggle('is-collapsed');
-            botao.setAttribute('aria-expanded', String(!fechado));
-            botao.setAttribute('aria-label', fechado ? 'Expandir seção' : 'Recolher seção');
-            botao.textContent = fechado ? '▸' : '▾';
-        });
-    });
-}
-
 // =====================================================================
 // RELATÓRIOS – ALTERAÇÕES MANUAIS (Fase 1.7C2)
 // =====================================================================
@@ -433,12 +362,12 @@ function gerarSecaoEvolucaoRelatorioProfissional() {
             <td>${relatorioEscaparHtml(item.competencia)}</td>
             <td>${relatorioEscaparHtml(tipo)}</td>
             <td class="num">${relatorioEscaparHtml(indice)}</td>
-            <td class="num">${salario}</td>
-            <td class="num">${teto}</td>
+            <td class="num">R$ ${salario}</td>
+            <td class="num">R$ ${teto}</td>
             <td>${relatorioEscaparHtml(status)}</td>
-            <td class="num">${teorico}</td>
-            <td class="num">${evoluido}</td>
-            <td class="num">${final}</td>
+            <td class="num">R$ ${teorico}</td>
+            <td class="num">R$ ${evoluido}</td>
+            <td class="num"><strong>R$ ${final}</strong></td>
         </tr>`;
     }).join('');
 
@@ -509,13 +438,13 @@ function gerarTabelaMemoriaBeneficioRecebido(memoria) {
             <td>${relatorioEscaparHtml(item.competencia || '-')}</td>
             <td>${relatorioEscaparHtml(tipo)}</td>
             <td class="num">${relatorioEscaparHtml(indice)}</td>
-            <td class="num">${relatorioValorMoeda(item.salarioMinimo)}</td>
-            <td class="num">${relatorioValorMoeda(item.teto)}</td>
+            <td class="num">R$ ${relatorioValorMoeda(item.salarioMinimo)}</td>
+            <td class="num">R$ ${relatorioValorMoeda(item.teto)}</td>
             <td class="num">${relatorioEscaparHtml(indiceTeto)}</td>
             <td>${relatorioEscaparHtml(status)}</td>
-            <td class="num">${relatorioValorMoeda(item.valorTeorico)}</td>
-            <td class="num">${relatorioValorMoeda(item.valorEvoluido)}</td>
-            <td class="num">${relatorioValorMoeda(item.valorFinal)}</td>
+            <td class="num">R$ ${relatorioValorMoeda(item.valorTeorico)}</td>
+            <td class="num">R$ ${relatorioValorMoeda(item.valorEvoluido)}</td>
+            <td class="num"><strong>R$ ${relatorioValorMoeda(item.valorFinal)}</strong></td>
         </tr>`;
     }).join('');
 
@@ -638,9 +567,8 @@ function gerarTabelaDiferencasRelatorioProfissional() {
         return `<tr>${cells.map((td, i) => {
             const valor = relatorioExtrairCelulaTabela(td);
             const classesOriginais = td.className || '';
-            const destaque = /diferenca-devida/i.test(classesOriginais);
-            const valorSemMoeda = String(valor || '').replace(/^R\$\s*/i, '');
-            return `<td class="${i === 0 ? '' : 'num'}${destaque ? ' destaque-diferenca' : ''}">${relatorioEscaparHtml(valorSemMoeda)}</td>`;
+            const destaque = /diferenca-devida|total-recebido/i.test(classesOriginais);
+            return `<td class="${i === 0 ? '' : 'num'}${destaque ? ' destaque-diferenca' : ''}">${relatorioEscaparHtml(valor)}</td>`;
         }).join('')}</tr>`;
     }).join('');
 
@@ -753,16 +681,16 @@ function gerarTabelaAtualizacaoRelatorioProfissional() {
 
         return `<tr>
             <td>${relatorioEscaparHtml(item.competencia || '-')}</td>
-            <td class="num">${relatorioValorMoeda(original)}</td>
+            <td class="num">R$ ${relatorioValorMoeda(original)}</td>
             <td class="num">${item.coeficiente == null ? '-' : Number(item.coeficiente).toFixed(8)}</td>
-            <td class="num">${relatorioValorMoeda(corrigido)}</td>
+            <td class="num">R$ ${relatorioValorMoeda(corrigido)}</td>
             <td class="num">${formatarPercentualRelatorio(item.percentualJurosAntesSelic)}</td>
             <td class="num">${taxaLegalAcumulado ? formatarPercentualRelatorio(taxaLegalAcumulado) : '-'}</td>
             <td class="num">${formatarPercentualRelatorio(item.percentualJurosTotal)}</td>
-            <td class="num">${relatorioValorMoeda(juros)}</td>
+            <td class="num">R$ ${relatorioValorMoeda(juros)}</td>
             <td class="num">${formatarPercentualRelatorio(item.percentualSelic)}</td>
-            <td class="num">${relatorioValorMoeda(selic)}</td>
-            <td class="num total">${relatorioValorMoeda(total)}</td>
+            <td class="num">R$ ${relatorioValorMoeda(selic)}</td>
+            <td class="num total">R$ ${relatorioValorMoeda(total)}</td>
         </tr>`;
     }).join('');
 
@@ -907,6 +835,3 @@ function imprimirRelatorioProfissional() {
 document.addEventListener('DOMContentLoaded', () => {
     atualizarNavegacaoPorTipoAcao();
 });
-
-
-document.addEventListener('DOMContentLoaded', inicializarSecoesRecolhiveisRelatorio);

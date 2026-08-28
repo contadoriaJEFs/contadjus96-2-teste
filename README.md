@@ -1,6 +1,6 @@
-# ContadJus — B96-R2
+# ContadJus B97
 
-Ajuste cirúrgico de UX/UI dos relatórios. Preserva a referência visual B96 e não altera motores ou funções de cálculo. Inclui remoção de R$ e negrito nas linhas normais das tabelas, preservação dos totalizadores e contêineres recolhíveis somente na tela.
+Ajuste visual das tabelas dos relatórios. A B96 permanece como base visual. O corpo da tabela da Guia 5 passa a 8,0 px, sem alteração dos demais tamanhos. Linhas normais ficam sem R$ e sem negrito; totalizadores preservam R$ e negrito. Motores e funções de cálculo não foram alterados.
 
 ## B96 — Ajuste visual da Guia 5
 

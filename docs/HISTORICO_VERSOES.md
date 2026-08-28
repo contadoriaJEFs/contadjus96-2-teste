@@ -2568,12 +2568,12 @@ A estrutura `formacaoDemanda` e a compatibilidade com `acordoRenuncia` permanece
 ### B96 — UX/UI e PDF da Guia 5
 Ajustes exclusivamente de apresentação: memória da Guia 5 ampliada na tela, coeficiente exibido com 8 casas decimais, TOTAL das linhas sem negrito e totalizador final protegido contra quebra entre páginas no relatório/PDF. Motores e funções de cálculo preservados.
 
-## B96-R2 — Ajuste cirúrgico de tabelas e UX
-- B96 preservada como referência visual.
-- Nenhuma redução de fonte.
-- R$ removido somente das linhas normais das tabelas.
-- Negrito removido somente das linhas normais das tabelas.
+## B97 — Ajuste final das tabelas
+- Base visual preservada: B96.
+- Corpo da tabela da Guia 5: 8,0 px.
+- Demais tamanhos de fonte preservados.
+- R$ removido das linhas normais das tabelas.
+- Negrito removido das linhas normais das tabelas.
 - Totalizadores preservados com R$ e negrito.
-- Resultado das Diferenças: Total Recebido em preto; Diferença Devida em azul.
-- Contêineres recolhíveis apenas na tela; impressão/PDF permanece aberta.
-- Motores e funções de cálculo não alterados.
+- Diferença Devida permanece azul e sem negrito.
+- Motores e funções de cálculo preservados.
