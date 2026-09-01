@@ -2434,3 +2434,67 @@
       font-weight:800 !important;
   }
 }
+
+/* B100 — ajuste cirúrgico: tela da Guia 4 + continuidade das tabelas no PDF.
+   Escopo exclusivo de apresentação. Motores e funções de cálculo preservados. */
+@media screen {
+  /* Guia 4 — recuperar legibilidade sem alterar as demais tabelas da tela. */
+  #previewRelatorio.relatorio-documento table.tabela-diferencas-relatorio td {
+      font-size: 10px !important;
+  }
+  #previewRelatorio.relatorio-documento table.tabela-diferencas-relatorio th {
+      font-size: 8.5px !important;
+  }
+}
+
+@media print {
+  /* Uma seção que contém uma tabela extensa precisa poder continuar na página seguinte. */
+  #relatorioImpressaoPortal .secao-relatorio,
+  #relatorioImpressaoPortal .relatorio-secao-recolhivel,
+  #relatorioImpressaoPortal .relatorio-secao-recolhivel > .secao-relatorio {
+      break-inside: auto !important;
+      page-break-inside: auto !important;
+  }
+
+  /* Containers das tabelas não podem criar uma área de recorte durante a impressão. */
+  #relatorioImpressaoPortal .tabela-diferencas-relatorio-wrap,
+  #relatorioImpressaoPortal .tabela-atualizacao-relatorio-wrap {
+      overflow: visible !important;
+      height: auto !important;
+      max-height: none !important;
+      break-inside: auto !important;
+      page-break-inside: auto !important;
+  }
+
+  /* A própria tabela pode atravessar páginas; cada linha permanece indivisível. */
+  #relatorioImpressaoPortal table.tabela-diferencas-relatorio,
+  #relatorioImpressaoPortal table.tabela-atualizacao-relatorio,
+  #relatorioImpressaoPortal table.tabela-evolucao-relatorio,
+  #relatorioImpressaoPortal table.tabela-beneficio-recebido {
+      break-inside: auto !important;
+      page-break-inside: auto !important;
+  }
+
+  #relatorioImpressaoPortal table.tabela-diferencas-relatorio tbody,
+  #relatorioImpressaoPortal table.tabela-atualizacao-relatorio tbody,
+  #relatorioImpressaoPortal table.tabela-evolucao-relatorio tbody,
+  #relatorioImpressaoPortal table.tabela-beneficio-recebido tbody {
+      display: table-row-group !important;
+  }
+
+  #relatorioImpressaoPortal table.tabela-diferencas-relatorio tr,
+  #relatorioImpressaoPortal table.tabela-atualizacao-relatorio tr,
+  #relatorioImpressaoPortal table.tabela-evolucao-relatorio tr,
+  #relatorioImpressaoPortal table.tabela-beneficio-recebido tr {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+  }
+
+  /* O cabeçalho acompanha a continuação da tabela em nova página. */
+  #relatorioImpressaoPortal table.tabela-diferencas-relatorio thead,
+  #relatorioImpressaoPortal table.tabela-atualizacao-relatorio thead,
+  #relatorioImpressaoPortal table.tabela-evolucao-relatorio thead,
+  #relatorioImpressaoPortal table.tabela-beneficio-recebido thead {
+      display: table-header-group !important;
+  }
+}
