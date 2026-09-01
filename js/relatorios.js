@@ -208,6 +208,112 @@ function imprimirRelatorio() {
 // Esta função será chamada pelo DOMContentLoaded em app.js, se existir.
 // Caso contrário, manteremos a função vazia ou apenas configuramos eventos.
 
+
+// =====================================================================
+// LETREIRO DE ÍNDICES — SOMENTE INFORMATIVO
+// Lê os últimos registros existentes nas bases locais da pasta data/.
+// Não participa de qualquer cálculo.
+// =====================================================================
+function relatorioObterUltimoRegistroSerie(serie, opcoes = {}) {
+    if (!serie || typeof serie !== 'object') return null;
+    const registros = Object.keys(serie)
+        .filter(chave => /^\d{4}-\d{2}$/.test(chave))
+        .sort();
+    if (!registros.length) return null;
+
+    const tipo = opcoes.tipo || 'percentual';
+    const ehPlaceholder = (valor) => {
+        const n = Number(valor);
+        if (!Number.isFinite(n)) return true;
+        if (n === 0) return true;
+        // Nas séries em fator, duas ou mais competências neutras consecutivas
+        // no final da base são tratadas como registros ainda não atualizados.
+        return tipo === 'fator' && Math.abs(n - 1) < 1e-12;
+    };
+
+    // Não confundir placeholders finais com o último índice efetivamente
+    // informado. Um único fator 1,0000 pode ser um índice real; por isso só
+    // recuamos quando existem pelo menos dois neutros consecutivos no final.
+    if (tipo === 'fator') {
+        let fim = registros.length - 1;
+        let neutros = 0;
+        while (fim >= 0 && Math.abs(Number(serie[registros[fim]]) - 1) < 1e-12) {
+            neutros++;
+            fim--;
+        }
+        if (neutros >= 2 && fim >= 0) {
+            return { competencia: registros[fim], valor: serie[registros[fim]] };
+        }
+    }
+
+    for (let i = registros.length - 1; i >= 0; i--) {
+        const competencia = registros[i];
+        if (!ehPlaceholder(serie[competencia])) {
+            return { competencia, valor: serie[competencia] };
+        }
+    }
+    return null;
+}
+
+function relatorioFormatarCompetenciaTicker(competencia) {
+    const [ano, mes] = String(competencia || '').split('-');
+    const nomes = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    const indiceMes = Number(mes) - 1;
+    return `${nomes[indiceMes] || mes}/${ano}`;
+}
+
+function relatorioFormatarPercentualTicker(valor, casas = 4) {
+    const n = Number(valor);
+    if (!Number.isFinite(n)) return 'não informado';
+    return n.toLocaleString('pt-BR', {
+        minimumFractionDigits: casas,
+        maximumFractionDigits: casas
+    }) + '%';
+}
+
+function relatorioFormatarFatorComoPercentualTicker(valor, casas = 4) {
+    const n = Number(valor);
+    if (!Number.isFinite(n)) return 'não informado';
+    return relatorioFormatarPercentualTicker((n - 1) * 100, casas);
+}
+
+function obterUltimosIndicesParaLetreiro() {
+    const baseAtualizacao = window.BASE_INDEXADORES_ATUALIZACAO || {};
+    const baseJuros = window.BASE_INDEXADORES_JUROS || {};
+
+    const definicoes = [
+        { nome: 'INPC', serie: baseAtualizacao.INPC, tipo: 'fator', casas: 4 },
+        { nome: 'IPCA-E', serie: baseAtualizacao.IPCAE, tipo: 'fator', casas: 4 },
+        { nome: 'SELIC', serie: baseJuros.SELIC, tipo: 'percentual', casas: 4, sufixo: ' a.m.' },
+        { nome: 'Taxa Legal', serie: baseJuros.TAXA_LEGAL, tipo: 'percentual', casas: 6, sufixo: ' a.m.' },
+        { nome: 'Taxa Legal Previdenciária', serie: baseJuros.TAXA_LEGAL_PREVIDENCIARIA, tipo: 'percentual', casas: 6, sufixo: ' a.m.' }
+    ];
+
+    return definicoes.map(def => {
+        const ultimo = relatorioObterUltimoRegistroSerie(def.serie, { tipo: def.tipo });
+        if (!ultimo) {
+            return `${def.nome}: <strong>não informado</strong>`;
+        }
+        const valor = def.tipo === 'fator'
+            ? relatorioFormatarFatorComoPercentualTicker(ultimo.valor, def.casas)
+            : relatorioFormatarPercentualTicker(ultimo.valor, def.casas);
+        return `${def.nome} ${relatorioFormatarCompetenciaTicker(ultimo.competencia)}: <strong>${valor}${def.sufixo || ''}</strong>`;
+    });
+}
+
+function atualizarLetreiroIndices() {
+    const track = document.querySelector('.contadjus-indices-ticker-track');
+    if (!track) return;
+
+    const itens = obterUltimosIndicesParaLetreiro();
+    const conteudo = '<span class="contadjus-indices-ticker-source">Últimos índices atualizados na base local:</span>'
+        + itens.map(texto => `<span>${texto}</span>`).join('')
+        + '<span class="contadjus-indices-ticker-source">Fonte: data/*.js • apenas informativo</span>';
+
+    // Duplica a sequência para preservar o efeito contínuo do letreiro.
+    track.innerHTML = conteudo + conteudo;
+}
+
 function initRelatorios() {
     // Configurar eventos da Guia 7 (já estão nos botões inline)
     // Nada mais necessário.
@@ -362,12 +468,12 @@ function gerarSecaoEvolucaoRelatorioProfissional() {
             <td>${relatorioEscaparHtml(item.competencia)}</td>
             <td>${relatorioEscaparHtml(tipo)}</td>
             <td class="num">${relatorioEscaparHtml(indice)}</td>
-            <td class="num">R$ ${salario}</td>
-            <td class="num">R$ ${teto}</td>
+            <td class="num">${salario}</td>
+            <td class="num">${teto}</td>
             <td>${relatorioEscaparHtml(status)}</td>
-            <td class="num">R$ ${teorico}</td>
-            <td class="num">R$ ${evoluido}</td>
-            <td class="num"><strong>R$ ${final}</strong></td>
+            <td class="num">${teorico}</td>
+            <td class="num">${evoluido}</td>
+            <td class="num">${final}</td>
         </tr>`;
     }).join('');
 
@@ -438,13 +544,13 @@ function gerarTabelaMemoriaBeneficioRecebido(memoria) {
             <td>${relatorioEscaparHtml(item.competencia || '-')}</td>
             <td>${relatorioEscaparHtml(tipo)}</td>
             <td class="num">${relatorioEscaparHtml(indice)}</td>
-            <td class="num">R$ ${relatorioValorMoeda(item.salarioMinimo)}</td>
-            <td class="num">R$ ${relatorioValorMoeda(item.teto)}</td>
+            <td class="num">${relatorioValorMoeda(item.salarioMinimo)}</td>
+            <td class="num">${relatorioValorMoeda(item.teto)}</td>
             <td class="num">${relatorioEscaparHtml(indiceTeto)}</td>
             <td>${relatorioEscaparHtml(status)}</td>
-            <td class="num">R$ ${relatorioValorMoeda(item.valorTeorico)}</td>
-            <td class="num">R$ ${relatorioValorMoeda(item.valorEvoluido)}</td>
-            <td class="num"><strong>R$ ${relatorioValorMoeda(item.valorFinal)}</strong></td>
+            <td class="num">${relatorioValorMoeda(item.valorTeorico)}</td>
+            <td class="num">${relatorioValorMoeda(item.valorEvoluido)}</td>
+            <td class="num">${relatorioValorMoeda(item.valorFinal)}</td>
         </tr>`;
     }).join('');
 
@@ -567,8 +673,9 @@ function gerarTabelaDiferencasRelatorioProfissional() {
         return `<tr>${cells.map((td, i) => {
             const valor = relatorioExtrairCelulaTabela(td);
             const classesOriginais = td.className || '';
-            const destaque = /diferenca-devida|total-recebido/i.test(classesOriginais);
-            return `<td class="${i === 0 ? '' : 'num'}${destaque ? ' destaque-diferenca' : ''}">${relatorioEscaparHtml(valor)}</td>`;
+            const classeTotalRecebido = /total-recebido/i.test(classesOriginais) ? ' total-recebido-relatorio' : '';
+            const classeDiferenca = /diferenca-devida/i.test(classesOriginais) ? ' destaque-diferenca' : '';
+            return `<td class="${i === 0 ? '' : 'num'}${classeTotalRecebido}${classeDiferenca}">${relatorioEscaparHtml(valor)}</td>`;
         }).join('')}</tr>`;
     }).join('');
 
@@ -681,21 +788,22 @@ function gerarTabelaAtualizacaoRelatorioProfissional() {
 
         return `<tr>
             <td>${relatorioEscaparHtml(item.competencia || '-')}</td>
-            <td class="num">R$ ${relatorioValorMoeda(original)}</td>
+            <td class="num">${relatorioValorMoeda(original)}</td>
             <td class="num">${item.coeficiente == null ? '-' : Number(item.coeficiente).toFixed(8)}</td>
-            <td class="num">R$ ${relatorioValorMoeda(corrigido)}</td>
+            <td class="num">${relatorioValorMoeda(corrigido)}</td>
             <td class="num">${formatarPercentualRelatorio(item.percentualJurosAntesSelic)}</td>
             <td class="num">${taxaLegalAcumulado ? formatarPercentualRelatorio(taxaLegalAcumulado) : '-'}</td>
             <td class="num">${formatarPercentualRelatorio(item.percentualJurosTotal)}</td>
-            <td class="num">R$ ${relatorioValorMoeda(juros)}</td>
+            <td class="num">${relatorioValorMoeda(juros)}</td>
             <td class="num">${formatarPercentualRelatorio(item.percentualSelic)}</td>
-            <td class="num">R$ ${relatorioValorMoeda(selic)}</td>
-            <td class="num total">R$ ${relatorioValorMoeda(total)}</td>
+            <td class="num">${relatorioValorMoeda(selic)}</td>
+            <td class="num total">${relatorioValorMoeda(total)}</td>
         </tr>`;
     }).join('');
 
     const totalGeral = totalCorrigido + totalJuros + totalSelic;
     return `<div class="tabela-atualizacao-relatorio-wrap">
+        <div class="tabela-atualizacao-bloco-final">
         <table class="tabela-atualizacao-relatorio">
             <thead><tr>
                 <th>Comp.</th>
@@ -714,14 +822,15 @@ function gerarTabelaAtualizacaoRelatorioProfissional() {
         </table>
         <div class="tabela-atualizacao-totalizador" role="row">
             <div>TOTAIS</div>
-            <div class="num">R$ ${relatorioValorMoeda(totalOriginal)}</div>
+            <div class="num">${relatorioValorMoeda(totalOriginal)}</div>
             <div></div>
-            <div class="num">R$ ${relatorioValorMoeda(totalCorrigido)}</div>
+            <div class="num">${relatorioValorMoeda(totalCorrigido)}</div>
             <div></div><div></div><div></div>
-            <div class="num">R$ ${relatorioValorMoeda(totalJuros)}</div>
+            <div class="num">${relatorioValorMoeda(totalJuros)}</div>
             <div></div>
-            <div class="num">R$ ${relatorioValorMoeda(totalSelic)}</div>
-            <div class="num total">R$ ${relatorioValorMoeda(totalGeral)}</div>
+            <div class="num">${relatorioValorMoeda(totalSelic)}</div>
+            <div class="num total">${relatorioValorMoeda(totalGeral)}</div>
+        </div>
         </div>
     </div>`;
 }
@@ -801,6 +910,25 @@ function gerarRelatorioFinal() {
         html += `<div class="no-print relatorio-aviso"><strong>Fase 1:</strong> as seções selecionadas das Guias 5 a 8 ainda serão incorporadas às próximas fases.</div>`;
     }
     preview.innerHTML = html;
+    aplicarContainersRecolhiveisRelatorio(preview);
+}
+
+function aplicarContainersRecolhiveisRelatorio(preview) {
+    if (!preview) return;
+    preview.querySelectorAll('details.relatorio-secao-recolhivel').forEach(el => el.remove());
+
+    const secoes = Array.from(preview.querySelectorAll(':scope > section.secao-relatorio'));
+    secoes.forEach(secao => {
+        const titulo = secao.querySelector(':scope > h2')?.textContent?.trim() || 'Seção do relatório';
+        const details = document.createElement('details');
+        details.className = 'relatorio-secao-recolhivel';
+        details.open = true;
+        const summary = document.createElement('summary');
+        summary.innerHTML = `<span>${relatorioEscaparHtml(titulo)}</span><span class="relatorio-secao-chevron" aria-hidden="true">⌄</span>`;
+        details.appendChild(summary);
+        secao.parentNode.insertBefore(details, secao);
+        details.appendChild(secao);
+    });
 }
 
 function imprimirRelatorioProfissional() {
@@ -819,6 +947,9 @@ function imprimirRelatorioProfissional() {
     // fazendo todo o CSS profissional do relatório deixar de ser aplicado no PDF.
     portal.className = 'relatorio-documento';
     portal.innerHTML = atual.innerHTML;
+    portal.querySelectorAll('details.relatorio-secao-recolhivel').forEach(details => {
+        details.open = true;
+    });
 
     // B85 — rodapé institucional do documento impresso.
     const rodapeInstitucional = document.createElement('div');
@@ -834,4 +965,5 @@ function imprimirRelatorioProfissional() {
 // Atualiza a disponibilidade sem interferir nos cálculos.
 document.addEventListener('DOMContentLoaded', () => {
     atualizarNavegacaoPorTipoAcao();
+    atualizarLetreiroIndices();
 });
