@@ -2550,3 +2550,100 @@
       page-break-inside: avoid !important;
   }
 }
+
+/* =====================================================================
+   B102 — PAGINAÇÃO FINAL DO PDF + LEGIBILIDADE DA TELA (GUIA 4)
+   Escopo estritamente visual. Motores e funções de cálculo preservados.
+   PDF: não altera tamanhos de fonte; apenas reserva área de rodapé e
+   evita conteúdo órfão. Tela: amplia somente a tabela de Diferenças.
+   ===================================================================== */
+
+@media screen {
+  /* Resultado das Diferenças: +2px em relação à B101, sem alterar as
+     demais tabelas/relatórios da tela. */
+  #previewRelatorio.relatorio-documento table.tabela-diferencas-relatorio td {
+      font-size: 12px !important;
+  }
+  #previewRelatorio.relatorio-documento table.tabela-diferencas-relatorio th {
+      font-size: 10px !important;
+  }
+}
+
+@media print {
+  /* Reserva aproximadamente duas linhas de tabela no final de cada página
+     para que a área institucional não seja disputada pelo conteúdo. */
+  @page {
+      size: A4 portrait;
+      margin: 10mm 12mm 25mm 12mm;
+  }
+
+  /* O rodapé permanece como elemento institucional fixo do documento. */
+  #relatorioImpressaoPortal .rodape-institucional {
+      display: flex !important;
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      height: 7mm !important;
+      box-sizing: border-box !important;
+      padding: 2mm 0 0 !important;
+      margin: 0 !important;
+      border-top: 1px solid #00a8b5 !important;
+      color: #008080 !important;
+      background: #fff !important;
+      justify-content: flex-start !important;
+      align-items: flex-start !important;
+      font-family: Arial, Helvetica, sans-serif !important;
+      font-size: 7.5pt !important;
+      line-height: 1 !important;
+      z-index: 9999 !important;
+  }
+
+  /* O texto explicativo deve permanecer junto da tabela sempre que houver
+     espaço; não iniciar isoladamente em uma nova página. */
+  #relatorioImpressaoPortal .nota-relatorio {
+      break-before: avoid !important;
+      page-break-before: avoid !important;
+      break-after: avoid !important;
+      page-break-after: avoid !important;
+  }
+
+  /* Tabelas continuam podendo atravessar páginas, mas nenhuma linha pode
+     ser fragmentada. O cabeçalho é repetido na continuação. */
+  #relatorioImpressaoPortal table.tabela-diferencas-relatorio,
+  #relatorioImpressaoPortal table.tabela-atualizacao-relatorio,
+  #relatorioImpressaoPortal table.tabela-evolucao-relatorio,
+  #relatorioImpressaoPortal table.tabela-beneficio-recebido {
+      break-inside: auto !important;
+      page-break-inside: auto !important;
+  }
+
+  #relatorioImpressaoPortal table.tabela-diferencas-relatorio thead,
+  #relatorioImpressaoPortal table.tabela-atualizacao-relatorio thead,
+  #relatorioImpressaoPortal table.tabela-evolucao-relatorio thead,
+  #relatorioImpressaoPortal table.tabela-beneficio-recebido thead {
+      display: table-header-group !important;
+  }
+
+  #relatorioImpressaoPortal table.tabela-diferencas-relatorio tbody tr,
+  #relatorioImpressaoPortal table.tabela-atualizacao-relatorio tbody tr,
+  #relatorioImpressaoPortal table.tabela-evolucao-relatorio tbody tr,
+  #relatorioImpressaoPortal table.tabela-beneficio-recebido tbody tr {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+  }
+
+  /* Impede que o container visual do relatório volte a criar recorte no PDF. */
+  #relatorioImpressaoPortal .relatorio-secao-recolhivel,
+  #relatorioImpressaoPortal .relatorio-secao-recolhivel > .secao-relatorio,
+  #relatorioImpressaoPortal .secao-relatorio,
+  #relatorioImpressaoPortal .tabela-diferencas-relatorio-wrap,
+  #relatorioImpressaoPortal .tabela-atualizacao-relatorio-wrap {
+      overflow: visible !important;
+      height: auto !important;
+      max-height: none !important;
+      break-inside: auto !important;
+      page-break-inside: auto !important;
+  }
+}
+

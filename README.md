@@ -1,3 +1,5 @@
+
+> **Versão B102:** ajuste final de paginação do PDF e aumento exclusivo da tabela de Diferenças na visualização em tela. Motores de cálculo preservados.
 # ContadJus B97
 
 Ajuste visual das tabelas dos relatórios. A B96 permanece como base visual. O corpo da tabela da Guia 5 passa a 8,0 px, sem alteração dos demais tamanhos. Linhas normais ficam sem R$ e sem negrito; totalizadores preservam R$ e negrito. Motores e funções de cálculo não foram alterados.
