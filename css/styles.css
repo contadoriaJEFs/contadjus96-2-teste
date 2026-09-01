@@ -1112,7 +1112,7 @@
    A pré-visualização de tela não compartilha estes tamanhos.
    ================================================================ */
 @media print {
-  @page { size: A4 portrait; margin: 10mm 12mm 12mm 12mm; }
+  @page { size: A4 portrait; margin: 10mm 12mm 18mm 12mm; }
 
   html, body {
       width: auto !important;
@@ -2496,5 +2496,57 @@
   #relatorioImpressaoPortal table.tabela-evolucao-relatorio thead,
   #relatorioImpressaoPortal table.tabela-beneficio-recebido thead {
       display: table-header-group !important;
+  }
+}
+
+
+/* B101 — correção cirúrgica da paginação do PDF.
+   Não altera fontes, motores, cálculos ou layout das tabelas.
+   Reserva área real para o rodapé fixo e permite continuidade das tabelas. */
+@media print {
+  #relatorioImpressaoPortal .rodape-institucional {
+      bottom: 0 !important;
+      height: 7mm !important;
+      box-sizing: border-box !important;
+  }
+
+  #relatorioImpressaoPortal .secao-relatorio,
+  #relatorioImpressaoPortal .relatorio-secao-recolhivel,
+  #relatorioImpressaoPortal .relatorio-secao-recolhivel > .secao-relatorio,
+  #relatorioImpressaoPortal .tabela-diferencas-relatorio-wrap,
+  #relatorioImpressaoPortal .tabela-atualizacao-relatorio-wrap {
+      overflow: visible !important;
+      break-inside: auto !important;
+      page-break-inside: auto !important;
+  }
+
+  #relatorioImpressaoPortal table.tabela-diferencas-relatorio,
+  #relatorioImpressaoPortal table.tabela-atualizacao-relatorio,
+  #relatorioImpressaoPortal table.tabela-evolucao-relatorio,
+  #relatorioImpressaoPortal table.tabela-beneficio-recebido {
+      break-inside: auto !important;
+      page-break-inside: auto !important;
+  }
+
+  #relatorioImpressaoPortal table.tabela-diferencas-relatorio thead,
+  #relatorioImpressaoPortal table.tabela-atualizacao-relatorio thead,
+  #relatorioImpressaoPortal table.tabela-evolucao-relatorio thead,
+  #relatorioImpressaoPortal table.tabela-beneficio-recebido thead {
+      display: table-header-group !important;
+  }
+
+  #relatorioImpressaoPortal table.tabela-diferencas-relatorio tbody,
+  #relatorioImpressaoPortal table.tabela-atualizacao-relatorio tbody,
+  #relatorioImpressaoPortal table.tabela-evolucao-relatorio tbody,
+  #relatorioImpressaoPortal table.tabela-beneficio-recebido tbody {
+      display: table-row-group !important;
+  }
+
+  #relatorioImpressaoPortal table.tabela-diferencas-relatorio tbody tr,
+  #relatorioImpressaoPortal table.tabela-atualizacao-relatorio tbody tr,
+  #relatorioImpressaoPortal table.tabela-evolucao-relatorio tbody tr,
+  #relatorioImpressaoPortal table.tabela-beneficio-recebido tbody tr {
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
   }
 }
